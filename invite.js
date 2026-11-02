@@ -131,7 +131,7 @@ async function send(stage, coffee, date) {
     if (stage === "yes" || stage === "no" || stage === "no-coffee") {
       try {
         await sendEmail({
-          _subject: `🐾 New Purr & Pour reply: ${stage === "yes" ? "Yes" : "No"}`,
+          _subject: `🐾 New Cappuccino reply: ${stage === "yes" ? "Yes" : "No"}`,
           _template: "table",
           Guest: "Adiba",
           "Coffee preference": coffee === "sometimes" ? "Sometimes" : coffee === "yes" ? "Yes" : "No",
