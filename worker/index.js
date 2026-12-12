@@ -6,6 +6,8 @@ import inboxScript from "../web/inbox.js?raw";
 import cat from "../web/cafe-cat.svg?raw";
 import bear from "../web/bear-dance.svg?raw";
 import mashaCafe from "../web/masha-cafe.png?inline";
+import songUrl from "../web/blue.m4a?inline";
+import lyrics from "../web/blue.vtt?raw";
 import favicon from "../web/favicon.svg?raw";
 import marks from "../web/marks.svg?raw";
 
@@ -20,6 +22,7 @@ const files = new Map([
   ["/inbox.js", ["text/javascript", inboxScript]],
   ["/cafe-cat.svg", ["image/svg+xml", cat]],
   ["/bear-dance.svg", ["image/svg+xml", bear]],
+  ["/blue.vtt", ["text/vtt", lyrics]],
   ["/favicon.svg", ["image/svg+xml", favicon]],
   ["/marks.svg", ["image/svg+xml", marks]]
 ]);
@@ -86,12 +89,32 @@ async function savePlan(request, db) {
   return new Response(null, { status: result ? 204 : 409 });
 }
 
+let songBytes;
+function serveSong(request) {
+  if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
+  songBytes ??= Uint8Array.from(atob(songUrl.slice(songUrl.indexOf(",") + 1)), c => c.charCodeAt(0));
+  const size = songBytes.length;
+  const headers = new Headers({ "Content-Type": "audio/mp4", "Accept-Ranges": "bytes" });
+  let start = 0, end = size - 1, status = 200;
+  const range = request.headers.get("Range")?.match(/^bytes=(\d*)-(\d*)$/);
+  if (range && (range[1] || range[2])) {
+    start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    if (range[1] && range[2]) end = Math.min(end, Number(range[2]));
+    if (start > end) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size } });
+    headers.set("Content-Range", "bytes " + start + "-" + end + "/" + size);
+    status = 206;
+  }
+  headers.set("Content-Length", String(end - start + 1));
+  return new Response(request.method === "HEAD" ? null : songBytes.subarray(start, end + 1), { status, headers });
+}
+
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
     if (path === "/api/reply" && request.method === "POST") return saveReply(request, env.DB);
     if (path === "/api/plan" && request.method === "POST") return savePlan(request, env.DB);
     if (path === "/api/inbox" && request.method === "GET") return readInbox(request, env);
+    if (path === "/blue.m4a") return serveSong(request);
     const file = files.get(path);
     if (!file) return new Response("Not found", { status: 404 });
     if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });

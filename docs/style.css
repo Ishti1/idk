@@ -108,7 +108,6 @@ figcaption #caption{color:inherit}
 @media (prefers-reduced-motion: reduce) { .bear-dance { animation: none; } }
 
 .soundtrack { width: min(100%, 368px); margin-top: 18px; text-align: center; }
-.soundtrack iframe { display: block; border: 0; border-radius: 12px; }
-.soundtrack blockquote { margin: 16px 0 8px; color: var(--ink); font: italic 19px var(--serif); }
-.soundtrack a { color: var(--rose); }
+.lyric-line, .modal-inner .lyric-line { margin: 12px auto 0; color: var(--rose); font: italic 22px/1.3 var(--serif); text-align: center; text-wrap: balance; }
+.soundtrack .lyric-line { min-height: 2.6em; }
 .music-toggle { margin-top: 16px; }

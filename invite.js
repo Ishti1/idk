@@ -289,23 +289,36 @@ if (planForm) {
   });
 }
 
-// Keep playback controls accessible while a modal has focus.
-window.onSpotifyIframeApiReady = api => {
-  const options = { uri: "spotify:track:3be9ACTxtcL6Zm4vJRUiPG", width: "100%", height: 80 };
-  api.createController(byId("music-player"), options, controller => {
-    const toggles = document.querySelectorAll(".music-toggle");
-    controller.addListener("ready", () => {
-      for (const button of toggles) {
-        button.hidden = false;
-        button.addEventListener("click", () => controller.togglePlay());
-      }
-      controller.play();
-    });
-    controller.addListener("playback_update", ({ data }) => {
-      for (const button of toggles) button.textContent = data.isPaused ? "Play blue" : "Pause blue";
-    });
+const song = byId("song");
+const lyrics = song.textTracks[0];
+const lyricLines = document.querySelectorAll(".lyric-line");
+const musicButtons = document.querySelectorAll(".music-toggle");
+
+lyrics.mode = "hidden";
+function showLyric() {
+  const cue = lyrics.activeCues?.[0];
+  const line = cue ? cue.getCueAsHTML().textContent : "";
+  for (const element of lyricLines) {
+    if (element.textContent === line) continue;
+    element.textContent = line;
+    if (line && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+    }
+  }
+}
+lyrics.addEventListener("cuechange", showLyric);
+song.addEventListener("ended", showLyric);
+
+function updateMusicButtons() {
+  for (const button of musicButtons) button.textContent = song.paused ? "Play blue" : "Pause blue";
+}
+for (const button of musicButtons) {
+  button.addEventListener("click", () => {
+    if (song.paused) song.play().catch(updateMusicButtons);
+    else song.pause();
   });
-};
-const musicAPI = document.createElement("script");
-musicAPI.src = "https://open.spotify.com/embed/iframe-api/v1";
-document.head.append(musicAPI);
+}
+song.addEventListener("play", updateMusicButtons);
+song.addEventListener("pause", updateMusicButtons);
+updateMusicButtons();
+showLyric();
