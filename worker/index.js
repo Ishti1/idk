@@ -4,18 +4,22 @@ import styles from "../web/style.css?raw";
 import inviteScript from "../web/invite.js?raw";
 import inboxScript from "../web/inbox.js?raw";
 import cat from "../web/cafe-cat.svg?raw";
+import bear from "../web/bear-dance.svg?raw";
+import mashaCafe from "../web/masha-cafe.png?inline";
 import favicon from "../web/favicon.svg?raw";
 import marks from "../web/marks.svg?raw";
 
+const invitationPage = invitation.replace('src="masha-cafe.png"', `src="${mashaCafe}"`);
 const files = new Map([
-  ["/", ["text/html", invitation]],
-  ["/index.html", ["text/html", invitation]],
+  ["/", ["text/html", invitationPage]],
+  ["/index.html", ["text/html", invitationPage]],
   ["/inbox", ["text/html", inbox]],
   ["/inbox/", ["text/html", inbox]],
   ["/style.css", ["text/css", styles]],
   ["/invite.js", ["text/javascript", inviteScript]],
   ["/inbox.js", ["text/javascript", inboxScript]],
   ["/cafe-cat.svg", ["image/svg+xml", cat]],
+  ["/bear-dance.svg", ["image/svg+xml", bear]],
   ["/favicon.svg", ["image/svg+xml", favicon]],
   ["/marks.svg", ["image/svg+xml", marks]]
 ]);

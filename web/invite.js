@@ -111,6 +111,7 @@ function renderStage() {
     heading.textContent = finish.title;
     byId("message").textContent = finish.message;
     if (note.stage === "yes" && happyDialog && !happyDialog.open && (!celebrationDialog || !celebrationDialog.open)) {
+      configurePlan();
       happyDialog.showModal();
     }
   }
@@ -131,7 +132,7 @@ async function send(stage, coffee, date) {
     if (stage === "yes" || stage === "no" || stage === "no-coffee") {
       try {
         await sendEmail({
-          _subject: `🐾 New Cappuccino reply: ${stage === "yes" ? "Yes" : "No"}`,
+          _subject: `🐾 New You May Like It So reply: ${stage === "yes" ? "Yes" : "No"}`,
           _template: "table",
           Guest: "Adiba",
           "Coffee preference": coffee === "sometimes" ? "Sometimes" : coffee === "yes" ? "Yes" : "No",
@@ -196,22 +197,38 @@ if (celebrationClose) {
   });
 }
 
-if (cafe) {
-  cafe.addEventListener("change", () => {
-    const isOther = cafe.value === "other";
-    otherCafe.hidden = otherLabel.hidden = !isOther;
-    otherCafe.required = isOther;
-  });
+function customPreference() {
+  const preference = note.coffee === "no" ? note.like?.trim() : "";
+  return preference?.toLowerCase() === "coffee" ? "" : preference;
 }
+
+function configurePlan() {
+  const preference = customPreference();
+  for (const element of happyDialog.querySelectorAll("[data-coffee-only]")) {
+    element.hidden = Boolean(preference);
+  }
+  cafe.disabled = Boolean(preference);
+  byId("plan-prompt").textContent = preference
+    ? "What would you choose for " + preference + "?"
+    : "Choose the coffee place you want to go.";
+  otherLabel.textContent = preference ? "Your choice for " + preference : "Type the name of your café";
+  otherCafe.placeholder = preference ? "Write your choice here" : "Type your café choice here";
+  const needsText = Boolean(preference) || cafe.value === "other";
+  otherCafe.hidden = otherLabel.hidden = !needsText;
+  otherCafe.required = needsText;
+  otherCafe.disabled = !needsText;
+}
+
+cafe.addEventListener("change", configurePlan);
 
 if (planForm) {
   planForm.addEventListener("submit", async event => {
     event.preventDefault();
     const button = planForm.querySelector("button[type=submit]");
     const status = byId("plan-status");
-    const place = (cafe.value === "other" ? otherCafe.value : cafe.value).trim();
+    const place = (otherCafe.required ? otherCafe.value : cafe.value).trim();
     if (!place) {
-      if (status) status.textContent = "Please enter a place.";
+      if (status) status.textContent = "Please enter your choice.";
       return;
     }
     const day = byId("day") ? byId("day").value : "";
@@ -235,13 +252,13 @@ if (planForm) {
       }
       try {
         await sendEmail({
-          _subject: `🐾 Adiba chose a coffee place! (${place})`,
+          _subject: customPreference() ? "Adiba’s choice for " + customPreference() : `🐾 Adiba chose a coffee place! (${place})`,
           _template: "table",
           Guest: "Adiba",
-          "Café Choice": place,
+          [customPreference() ? "Choice" : "Café Choice"]: place,
           "Preferred Day": day || "Flexible / Not specified",
           "Preferred Time": time || "Flexible / Not specified",
-          "Drink Preference": note.like || (note.coffee === "sometimes" ? "Sometimes coffee" : note.coffee === "yes" ? "Coffee" : "Other"),
+          "Preference": note.like || (note.coffee === "sometimes" ? "Sometimes coffee" : note.coffee === "yes" ? "Coffee" : "Other"),
           "Submitted At": new Date().toLocaleString()
         });
       } catch (err) {
@@ -271,3 +288,29 @@ if (planForm) {
     }
   });
 }
+
+// Keep playback controls accessible while a modal has focus.
+window.onYouTubeIframeAPIReady = () => {
+  const toggles = document.querySelectorAll(".music-toggle");
+  new YT.Player("music-player", {
+    events: {
+      onReady({ target }) {
+        for (const button of toggles) {
+          button.hidden = false;
+          button.addEventListener("click", () => {
+            if (target.getPlayerState() === YT.PlayerState.PLAYING) target.pauseVideo();
+            else target.playVideo();
+          });
+        }
+      },
+      onStateChange({ data }) {
+        for (const button of toggles) {
+          button.textContent = data === YT.PlayerState.PLAYING ? "Pause blue" : "Play blue";
+        }
+      }
+    }
+  });
+};
+const musicAPI = document.createElement("script");
+musicAPI.src = "https://www.youtube.com/iframe_api";
+document.head.append(musicAPI);

@@ -6,7 +6,7 @@ const description = document.getElementById("description");
 
 function renderReply(reply) {
   const item = document.getElementById("reply").content.cloneNode(true);
-  const labels = { yes: "Yes to a coffee date!", no: "Declined the date" };
+  const labels = { yes: reply.coffee === "no" ? "Yes to a date!" : "Yes to a coffee date!", no: "Declined the date" };
   const preferences = { yes: "Likes coffee", no: "Not a coffee person", sometimes: "Sometimes likes coffee" };
   const preference = preferences[reply.coffee];
   item.querySelector("strong").textContent = labels[reply.date] || preference;

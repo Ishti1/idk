@@ -1,4 +1,4 @@
-# Purr & Pour
+# You May Like It So
 
 A coffee-date invitation with a private reply inbox. The pages use HTML, CSS, and plain JavaScript. A small JavaScript Worker saves replies to Cloudflare D1 and protects the inbox with a server-side key.
 

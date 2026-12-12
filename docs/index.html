@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="A little note, hand-delivered by the café cat.">
-  <title>Cappuccino · A coffee note</title>
+  <title>You May Like It So · A coffee note</title>
   <link rel="icon" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
   <script src="invite.js" defer></script>
@@ -29,17 +29,21 @@
         <noscript>Turn on JavaScript to reply.</noscript>
       </div>
     </article>
+    <iframe id="music-player" title="blue by yung kai (official lyric video)" width="368" height="207"
+      src="https://www.youtube-nocookie.com/embed/GGJOC1FNqn8?autoplay=1&amp;playsinline=1&amp;enablejsapi=1"
+      allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </main>
   <template id="date-heading">Would you like to have coffee with me <em>sometime?</em></template>
   <dialog id="happy-dialog" aria-labelledby="happy-title">
     <div class="modal-inner">
       <div class="happy-art"><img src="cafe-cat.svg" alt=""><span aria-hidden="true">♥</span></div>
       <h2 id="happy-title">Lessgooooo! ♡</h2>
-      <p>Choose the coffee place you want to go.</p>
-      <p><a href="https://www.google.com/maps/search/coffee+shops+in+Uttara+Dhaka" target="_blank" rel="noopener noreferrer">Explore more cafés in Uttara ↗</a></p>
+      <p id="plan-prompt">Choose the coffee place you want to go.</p>
+      <figure data-coffee-only class="masha-choice-art"><img src="masha-cafe.png" alt="Masha studying a café menu beside her coffee."></figure>
+      <p data-coffee-only><a href="https://www.google.com/maps/search/coffee+shops+in+Uttara+Dhaka" target="_blank" rel="noopener noreferrer">Explore more cafés in Uttara ↗</a></p>
       <form id="plan-form">
-        <label for="cafe">Coffee place</label>
-        <select id="cafe" required>
+        <label data-coffee-only for="cafe">Coffee place</label>
+        <select id="cafe" data-coffee-only required>
           <option value="">Choose a café</option>
           <option>North End Coffee Roasters — Liberty Tower</option>
           <option>Crimson Cup — Quantum Mostafa Towers</option>
@@ -58,22 +62,25 @@
         <button class="primary" type="submit">Send my choice ♡</button>
         <p id="plan-status" role="status"></p>
       </form>
+      <button type="button" class="secondary music-toggle" hidden>Play blue</button>
     </div>
   </dialog>
   <dialog id="celebration-dialog" aria-labelledby="celebration-title">
     <div class="modal-inner">
       <div class="happy-art"><img src="cafe-cat.svg" alt=""><span aria-hidden="true">🎉</span></div>
+      <div class="bear-celebration"><img class="bear-dance" src="bear-dance.svg" alt="A bear dancing with joy."><span class="bear-speech">It’s a date!</span></div>
       <h2 id="celebration-title">Lessgooooo! 🎉</h2>
       <p id="celebration-summary">Can’t wait to meet you! ♡</p>
       <button id="celebration-close" class="primary">Close</button>
+      <button type="button" class="secondary music-toggle" hidden>Play blue</button>
     </div>
-  </dialog> </div>
   </dialog>
   <dialog id="like-dialog" aria-labelledby="like-title">
     <div class="modal-inner">
       <h2 id="like-title">What do you like?</h2>
       <input id="like-input" type="text" placeholder="Your favorite thing" />
       <button id="like-submit" class="primary">Submit</button>
+      <button type="button" class="secondary music-toggle" hidden>Play blue</button>
     </div>
   </dialog>
 </body>
