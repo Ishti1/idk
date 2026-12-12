@@ -211,7 +211,7 @@ function configurePlan() {
   byId("plan-prompt").textContent = preference
     ? "Where should we go for " + preference + "?"
     : "Choose the coffee place you want to go.";
-  otherLabel.textContent = preference ? "Your fav location for " + preference : "Type the name of your café";
+  otherLabel.textContent = preference ? "Your fav place for " + preference : "Type the name of your café";
   otherCafe.placeholder = preference ? "Enter a place name or address" : "Type your café choice here";
   const needsText = Boolean(preference) || cafe.value === "other";
   otherCafe.hidden = otherLabel.hidden = !needsText;
@@ -317,14 +317,16 @@ function updateMusicButton() {
 
 // Retry blocked autoplay during an ordinary tap, preserving the selected volume.
 function startMusic() {
+  if (song.error) song.load();
   if (song.paused) song.play().catch(updateMusicButton);
 }
 function startOnInteraction(event) {
   if (!musicButton.contains(event.target)) startMusic();
 }
-document.addEventListener("click", startOnInteraction, true);
+const activationEvents = ["touchend", "pointerup", "click"];
+for (const event of activationEvents) document.addEventListener(event, startOnInteraction, true);
 song.addEventListener("playing", () => {
-  document.removeEventListener("click", startOnInteraction, true);
+  for (const event of activationEvents) document.removeEventListener(event, startOnInteraction, true);
 }, { once: true });
 musicButton.addEventListener("click", () => {
   if (song.paused) {
