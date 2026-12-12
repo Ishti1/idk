@@ -107,5 +107,8 @@ figcaption #caption{color:inherit}
 @keyframes bear-boogie { from { transform: rotate(-7deg) translateY(1px); } to { transform: rotate(7deg) translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .bear-dance { animation: none; } }
 
-#music-player { width: min(100%, 368px); height: 207px; border: 0; border-radius: 14px; margin-top: 18px; }
+.soundtrack { width: min(100%, 368px); margin-top: 18px; text-align: center; }
+.soundtrack iframe { display: block; border: 0; border-radius: 12px; }
+.soundtrack blockquote { margin: 16px 0 8px; color: var(--ink); font: italic 19px var(--serif); }
+.soundtrack a { color: var(--rose); }
 .music-toggle { margin-top: 16px; }

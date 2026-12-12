@@ -290,27 +290,22 @@ if (planForm) {
 }
 
 // Keep playback controls accessible while a modal has focus.
-window.onYouTubeIframeAPIReady = () => {
-  const toggles = document.querySelectorAll(".music-toggle");
-  new YT.Player("music-player", {
-    events: {
-      onReady({ target }) {
-        for (const button of toggles) {
-          button.hidden = false;
-          button.addEventListener("click", () => {
-            if (target.getPlayerState() === YT.PlayerState.PLAYING) target.pauseVideo();
-            else target.playVideo();
-          });
-        }
-      },
-      onStateChange({ data }) {
-        for (const button of toggles) {
-          button.textContent = data === YT.PlayerState.PLAYING ? "Pause blue" : "Play blue";
-        }
+window.onSpotifyIframeApiReady = api => {
+  const options = { uri: "spotify:track:3be9ACTxtcL6Zm4vJRUiPG", width: "100%", height: 80 };
+  api.createController(byId("music-player"), options, controller => {
+    const toggles = document.querySelectorAll(".music-toggle");
+    controller.addListener("ready", () => {
+      for (const button of toggles) {
+        button.hidden = false;
+        button.addEventListener("click", () => controller.togglePlay());
       }
-    }
+      controller.play();
+    });
+    controller.addListener("playback_update", ({ data }) => {
+      for (const button of toggles) button.textContent = data.isPaused ? "Play blue" : "Pause blue";
+    });
   });
 };
 const musicAPI = document.createElement("script");
-musicAPI.src = "https://www.youtube.com/iframe_api";
+musicAPI.src = "https://open.spotify.com/embed/iframe-api/v1";
 document.head.append(musicAPI);
