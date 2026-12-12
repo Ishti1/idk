@@ -209,10 +209,10 @@ function configurePlan() {
   }
   cafe.disabled = Boolean(preference);
   byId("plan-prompt").textContent = preference
-    ? "What would you choose for " + preference + "?"
+    ? "Where should we go for " + preference + "?"
     : "Choose the coffee place you want to go.";
-  otherLabel.textContent = preference ? "Your choice for " + preference : "Type the name of your café";
-  otherCafe.placeholder = preference ? "Write your choice here" : "Type your café choice here";
+  otherLabel.textContent = preference ? "Your fav location for " + preference : "Type the name of your café";
+  otherCafe.placeholder = preference ? "Enter a place name or address" : "Type your café choice here";
   const needsText = Boolean(preference) || cafe.value === "other";
   otherCafe.hidden = otherLabel.hidden = !needsText;
   otherCafe.required = needsText;
@@ -228,7 +228,7 @@ if (planForm) {
     const status = byId("plan-status");
     const place = (otherCafe.required ? otherCafe.value : cafe.value).trim();
     if (!place) {
-      if (status) status.textContent = "Please enter your choice.";
+      if (status) status.textContent = customPreference() ? "Please enter a location." : "Please enter your choice.";
       return;
     }
     const day = byId("day") ? byId("day").value : "";
@@ -255,7 +255,7 @@ if (planForm) {
           _subject: customPreference() ? "Adiba’s choice for " + customPreference() : `🐾 Adiba chose a coffee place! (${place})`,
           _template: "table",
           Guest: "Adiba",
-          [customPreference() ? "Choice" : "Café Choice"]: place,
+          [customPreference() ? "Favorite location" : "Café Choice"]: place,
           "Preferred Day": day || "Flexible / Not specified",
           "Preferred Time": time || "Flexible / Not specified",
           "Preference": note.like || (note.coffee === "sometimes" ? "Sometimes coffee" : note.coffee === "yes" ? "Coffee" : "Other"),
