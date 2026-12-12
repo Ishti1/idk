@@ -12,6 +12,7 @@
   <script src="invite.js" defer></script>
 </head>
 <body>
+  <button type="button" id="music-toggle" aria-label="Mute music" aria-controls="song"><span aria-hidden="true">🔊</span></button>
   <p class="greeting">hii adiba</p>
   <main class="invite">
     <article class="letter move-0" id="letter" aria-labelledby="heading">
@@ -34,7 +35,6 @@
         <track kind="metadata" src="blue.vtt" srclang="en" label="Lyrics">
       </audio>
       <p class="lyric-line" aria-label="Current lyric"></p>
-      <button type="button" class="secondary music-toggle">Play blue</button>
     </section>
   </main>
   <template id="date-heading">Would you like to have coffee with me <em>sometime?</em></template>
@@ -67,7 +67,6 @@
         <p id="plan-status" role="status"></p>
       </form>
       <p class="lyric-line"></p>
-      <button type="button" class="secondary music-toggle">Play blue</button>
     </div>
   </dialog>
   <dialog id="celebration-dialog" aria-labelledby="celebration-title">
@@ -78,7 +77,6 @@
       <p id="celebration-summary">Can’t wait to meet you! ♡</p>
       <button id="celebration-close" class="primary">Close</button>
       <p class="lyric-line"></p>
-      <button type="button" class="secondary music-toggle">Play blue</button>
     </div>
   </dialog>
   <dialog id="like-dialog" aria-labelledby="like-title">
@@ -87,7 +85,6 @@
       <input id="like-input" type="text" placeholder="Your favorite thing" />
       <button id="like-submit" class="primary">Submit</button>
       <p class="lyric-line"></p>
-      <button type="button" class="secondary music-toggle">Play blue</button>
     </div>
   </dialog>
 </body>

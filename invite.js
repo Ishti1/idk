@@ -292,7 +292,7 @@ if (planForm) {
 const song = byId("song");
 const lyrics = song.textTracks[0];
 const lyricLines = document.querySelectorAll(".lyric-line");
-const musicButtons = document.querySelectorAll(".music-toggle");
+const musicButton = byId("music-toggle");
 
 lyrics.mode = "hidden";
 function showLyric() {
@@ -309,16 +309,39 @@ function showLyric() {
 lyrics.addEventListener("cuechange", showLyric);
 song.addEventListener("ended", showLyric);
 
-function updateMusicButtons() {
-  for (const button of musicButtons) button.textContent = song.paused ? "Play blue" : "Pause blue";
+function updateMusicButton() {
+  musicButton.firstElementChild.textContent = song.muted ? "🔇" : "🔊";
+  musicButton.setAttribute("aria-label", song.muted ? "Unmute music" : "Mute music");
 }
-for (const button of musicButtons) {
-  button.addEventListener("click", () => {
-    if (song.paused) song.play().catch(updateMusicButtons);
-    else song.pause();
-  });
+
+// Retry blocked autoplay during an ordinary tap, preserving the selected volume.
+function startMusic() {
+  if (song.paused && !song.ended) song.play().catch(() => {});
 }
-song.addEventListener("play", updateMusicButtons);
-song.addEventListener("pause", updateMusicButtons);
-updateMusicButtons();
+function startOnInteraction(event) {
+  if (!musicButton.contains(event.target)) startMusic();
+}
+document.addEventListener("click", startOnInteraction, true);
+song.addEventListener("playing", () => {
+  document.removeEventListener("click", startOnInteraction, true);
+}, { once: true });
+musicButton.addEventListener("click", () => {
+  song.muted = !song.muted;
+  updateMusicButton();
+  startMusic();
+});
+song.addEventListener("volumechange", updateMusicButton);
+
+// A modal makes controls outside it inert. Keep the same button in the active layer.
+function placeMusicButton() {
+  const container = document.querySelector("dialog[open]") || document.body;
+  if (musicButton.parentElement !== container) container.append(musicButton);
+}
+const dialogObserver = new MutationObserver(placeMusicButton);
+for (const dialog of document.querySelectorAll("dialog")) {
+  dialogObserver.observe(dialog, { attributes: true, attributeFilter: ["open"] });
+}
+placeMusicButton();
+updateMusicButton();
 showLyric();
+startMusic();
