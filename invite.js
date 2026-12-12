@@ -310,13 +310,14 @@ lyrics.addEventListener("cuechange", showLyric);
 song.addEventListener("ended", showLyric);
 
 function updateMusicButton() {
-  musicButton.firstElementChild.textContent = song.muted ? "🔇" : "🔊";
-  musicButton.setAttribute("aria-label", song.muted ? "Unmute music" : "Mute music");
+  const silent = song.paused || song.muted;
+  musicButton.firstElementChild.textContent = silent ? "🔇" : "🔊";
+  musicButton.setAttribute("aria-label", silent ? "Enable sound" : "Mute music");
 }
 
 // Retry blocked autoplay during an ordinary tap, preserving the selected volume.
 function startMusic() {
-  if (song.paused && !song.ended) song.play().catch(() => {});
+  if (song.paused) song.play().catch(updateMusicButton);
 }
 function startOnInteraction(event) {
   if (!musicButton.contains(event.target)) startMusic();
@@ -326,11 +327,17 @@ song.addEventListener("playing", () => {
   document.removeEventListener("click", startOnInteraction, true);
 }, { once: true });
 musicButton.addEventListener("click", () => {
-  song.muted = !song.muted;
+  if (song.paused) {
+    song.muted = false;
+    startMusic();
+  } else {
+    song.muted = !song.muted;
+  }
   updateMusicButton();
-  startMusic();
 });
-song.addEventListener("volumechange", updateMusicButton);
+for (const event of ["playing", "pause", "ended", "volumechange"]) {
+  song.addEventListener(event, updateMusicButton);
+}
 
 // A modal makes controls outside it inert. Keep the same button in the active layer.
 function placeMusicButton() {
